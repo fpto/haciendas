@@ -30,7 +30,7 @@ export function CorralIndexMap({points}: {points: Point[]}) {
         bounds.extend(pos);
         const tag=document.createElement('span');
         tag.textContent=pinLabel(point.label);
-        tag.className='flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-900 text-[11px] font-bold text-white shadow-lg';
+        tag.className='flex h-8 w-8 items-center justify-center rounded-[4px] border-2 border-white bg-emerald-900 text-[11px] font-bold text-white shadow-lg';
         const icon=L.divIcon({className:'corral-pin',html:tag,iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-20]});
         const node=document.createElement('div');
         const marker=L.marker(pos,{icon,title:point.label,riseOnHover:true}).addTo(view);

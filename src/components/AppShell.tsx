@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { classNames } from "@/lib/utils";
 import type { SessionUser } from "@/lib/auth";
-import { UnitToggle } from "@/components/UnitToggle";
 import { HACIENDA_NAME } from "@/lib/brand";
 import {
   DashboardIcon,
@@ -50,12 +49,10 @@ function isActive(pathname: string, href: string, exact?: boolean) {
 
 export function AppShell({
   user,
-  weightUnit,
   weightMode,
   children,
 }: {
   user: SessionUser | null;
-  weightUnit: "kg" | "lb";
   weightMode: "lot" | "animal";
   children: React.ReactNode;
 }) {
@@ -68,17 +65,11 @@ export function AppShell({
   const baseNav = NAV.filter(
     (item) => !(item.href === "/animals" && weightMode === "lot"),
   );
-  // La gestión de usuarios y la configuración solo son visibles para
-  // administradores y se mantienen fuera de la barra inferior móvil (que se
-  // limita a 5 destinos).
-  const nav: NavItem[] =
-    user?.role === "admin"
-      ? [
-          ...baseNav,
-          { href: "/usuarios", label: "Usuarios", Icon: UsersIcon },
-          { href: "/configuracion", label: "Configuración", Icon: SettingsIcon },
-        ]
-      : baseNav;
+  const nav: NavItem[] = [...baseNav];
+  if (user?.role === "admin") {
+    nav.push({ href: "/usuarios", label: "Usuarios", Icon: UsersIcon });
+  }
+  nav.push({ href: "/configuracion", label: "Configuración", Icon: SettingsIcon });
   const mobileNav = baseNav.slice(0, 5);
 
   // Restaura la preferencia de la barra lateral guardada.
@@ -131,12 +122,6 @@ export function AppShell({
             </Link>
           ))}
         </nav>
-        <div className="flex items-center justify-between px-4 py-3">
-          <span className="text-xs font-medium text-slate-400">
-            Unidad de peso
-          </span>
-          <UnitToggle initial={weightUnit} />
-        </div>
         <UserFooter user={user} />
       </aside>
 
@@ -188,12 +173,6 @@ export function AppShell({
                 </Link>
               ))}
             </nav>
-            <div className="flex items-center justify-between px-4 py-3">
-              <span className="text-xs font-medium text-slate-400">
-                Unidad de peso
-              </span>
-              <UnitToggle initial={weightUnit} />
-            </div>
             <UserFooter user={user} />
           </aside>
         </div>
@@ -212,9 +191,6 @@ export function AppShell({
           <BullHeadIcon className="text-brand-600" width={22} height={22} />
           <span className="text-lg font-bold text-slate-900">{HACIENDA_NAME}</span>
         </Link>
-        <div className="ml-auto">
-          <UnitToggle initial={weightUnit} />
-        </div>
       </header>
 
       {/* ===== Contenido ===== */}

@@ -1,3 +1,4 @@
+import { evaluationAge } from "@/lib/evaluationAge";
 import { corralName } from "@/components/CorralSummary";
 import { CorralIndexMap } from "@/components/CorralIndexMap";
 import { normalizeLotStatus } from "@/lib/lotStatus";
@@ -11,7 +12,7 @@ import { getCurrentUser, isEditor } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export default async function CorralsPage() {
-  const [corrals, user] = await Promise.all([
+  const [corrals, user, latest] = await Promise.all([
     prisma.corral.findMany({
       orderBy: [{ number: "asc" }],
       include: {
@@ -30,7 +31,15 @@ export default async function CorralsPage() {
       },
     }),
     getCurrentUser(),
+    prisma.corralEvaluation.groupBy({ by: ["corralId"], _max: { observed: true } })
+      .catch(error => {
+        if (error.code === "P2021") return null;
+        throw error;
+      }),
   ]);
+  const now = Date.now();
+  const dates = new Map(latest?.map(row => [row.corralId, row._max.observed]));
+  const age = (id: number) => latest ? evaluationAge(dates.get(id) ?? undefined, now) : "No disponible";
   const canEdit = isEditor(user?.role);
 
   // Cabezas por corral: suma del número de cabezas de los lotes ubicados ahí.
@@ -58,7 +67,7 @@ export default async function CorralsPage() {
             Corrales
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            {fmtNumber(corrals.length)} corrales registrados
+            {fmtNumber(corrals.length)} {corrals.length === 1 ? "registrado" : "registrados"}
           </p>
         </div>
         {canEdit && (
@@ -105,9 +114,7 @@ export default async function CorralsPage() {
                     <Badge color="green">{fmtNumber(headcount(corral))} cab.</Badge>
                   </div>
                   <p className="text-xs text-slate-500">
-                    {corral.latitude != null && corral.longitude != null
-                      ? `${fmtNumber(corral.latitude, 4)}, ${fmtNumber(corral.longitude, 4)}`
-                      : "Sin ubicación"}
+                    {dates.get(corral.id) && "Última evaluación: "}{age(corral.id)}
                   </p>
                 </Card>
               </Link>
@@ -119,7 +126,7 @@ export default async function CorralsPage() {
               <thead>
                 <tr>
                   <Th>Corral</Th>
-                  <Th>Ubicación</Th>
+                  <Th>Última evaluación</Th>
                   <Th className="text-right">Cabezas</Th>
                   <Th></Th>
                 </tr>
@@ -131,9 +138,7 @@ export default async function CorralsPage() {
                       {corral.number ?? corral.id}
                     </Td>
                     <Td>
-                      {corral.latitude != null && corral.longitude != null
-                        ? `${fmtNumber(corral.latitude, 5)}, ${fmtNumber(corral.longitude, 5)}`
-                        : "—"}
+                      {age(corral.id)}
                     </Td>
                     <Td className="text-right">
                       <Badge color="green">{fmtNumber(headcount(corral))}</Badge>
