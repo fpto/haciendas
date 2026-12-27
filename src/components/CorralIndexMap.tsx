@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CorralSummary, type Point } from "./CorralSummary";
+import { CorralSummary, pinLabel, type Point } from "./CorralSummary";
 import "leaflet/dist/leaflet.css";
 
 export function CorralIndexMap({points}: {points: Point[]}) {
@@ -29,9 +29,9 @@ export function CorralIndexMap({points}: {points: Point[]}) {
         const pos=L.latLng(point.lat,point.lng);
         bounds.extend(pos);
         const tag=document.createElement('span');
-        tag.textContent=point.label.replace(/^Corral /,'');
-        tag.className='flex h-10 min-w-10 w-max max-w-32 items-center justify-center rounded-full border-2 border-white bg-emerald-900 px-2 text-sm font-bold text-white shadow-lg';
-        const icon=L.divIcon({className:'corral-pin',html:tag,iconSize:[40,40],iconAnchor:[20,20],popupAnchor:[0,-20]});
+        tag.textContent=pinLabel(point.label);
+        tag.className='flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-900 text-[11px] font-bold text-white shadow-lg';
+        const icon=L.divIcon({className:'corral-pin',html:tag,iconSize:[32,32],iconAnchor:[16,16],popupAnchor:[0,-20]});
         const node=document.createElement('div');
         const marker=L.marker(pos,{icon,title:point.label,riseOnHover:true}).addTo(view);
         marker.getElement()?.setAttribute('aria-label',point.label);
@@ -56,7 +56,7 @@ export function CorralIndexMap({points}: {points: Point[]}) {
   return <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
       <div><h2 className="font-bold text-slate-900">Mapa satelital</h2>
-        <p className="text-sm text-slate-500">Toque un corral para ver sus datos.</p></div>
+        <p className="text-sm text-slate-500">Toque una sigla para ver sus datos.</p></div>
       <div className="flex items-center gap-3 text-sm">
         <select aria-label="Buscar corral en el mapa" className="max-w-48 rounded-lg border border-slate-300 bg-white p-2" value={active?.point.id ?? ''} onChange={e=>select.current(Number(e.target.value))}>
           <option value="">Elegir corral</option>

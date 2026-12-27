@@ -1,3 +1,4 @@
+import { corralName } from "@/components/CorralSummary";
 import { CorralIndexMap } from "@/components/CorralIndexMap";
 import { normalizeLotStatus } from "@/lib/lotStatus";
 import Link from "next/link";
@@ -42,7 +43,7 @@ export default async function CorralsPage() {
       || Math.abs(lat) > 85.05 || Math.abs(lng) > 180) return [];
     const active = c.lots.filter(l => normalizeLotStatus(l.status) === "growing");
     return [{
-      id: c.id, label: `Corral ${c.number || c.id}`, lat, lng, comment: c.comment,
+      id: c.id, label: corralName(c.number || String(c.id)), lat, lng, comment: c.comment,
       animalCount: active.reduce((n,l) => n + lotHeadcount(l), 0),
       lots: active.map(l => [l.name || `Lote ${l.number || l.id}`, `${lotHeadcount(l)} cab.`,
         l.plot?.number ? `Potrero ${l.plot.number}` : "Sin potrero"].join(" · ")),
@@ -99,7 +100,7 @@ export default async function CorralsPage() {
                 <Card className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="font-bold text-slate-900">
-                      Corral {corral.number}
+                      {corralName(corral.number || String(corral.id))}
                     </p>
                     <Badge color="green">{fmtNumber(headcount(corral))} cab.</Badge>
                   </div>

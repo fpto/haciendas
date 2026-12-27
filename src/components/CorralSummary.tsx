@@ -15,3 +15,10 @@ export function CorralSummary({point}: {point: Point}) {
     <a className="py-1 font-bold underline" href={`/corrals/${point.id}`}>Ver ficha del corral →</a>
   </div>;
 }
+export function corralName(name:string) {
+  return /^corral\b/i.test(name) ? name : `Corral ${name}`;
+}
+export function pinLabel(name:string) {
+  const words=name.replace(/^corral\s+(?:(?:de la|de|del)\s+)?/i,'').trim().split(/\s+/);
+  return (words.length > 1 ? words.map(w=>w[0]).join('') : words[0]).slice(0,3).toUpperCase();
+}
