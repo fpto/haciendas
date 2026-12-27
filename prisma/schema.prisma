@@ -147,7 +147,48 @@ model Corral {
 
   lots Lot[]
 
+  evaluations CorralEvaluation[]
   @@map("corrals")
+}
+
+model CorralEvaluation {
+  id Int @id @default(autoincrement())
+  corralId Int @map("corral_id")
+  corral Corral @relation(fields:[corralId], references:[id], onDelete: Restrict)
+  observed DateTime @db.Timestamptz(3)
+  received DateTime @default(now()) @db.Timestamptz(3)
+  reporter String
+  sourceKey String @unique @map("source_key")
+  quantity Boolean?
+  quality Boolean?
+  minerals Boolean?
+  supplement Boolean?
+  notes String?
+  lots String?
+  method String
+  shared Json?
+  warnings String[] @default([])
+  photos CorralEvidence[]
+
+  @@index([corralId, observed, id])
+  @@map("corral_evaluations")
+}
+
+model CorralEvidence {
+  id Int @id @default(autoincrement())
+  evaluationId Int @map("evaluation_id")
+  evaluation CorralEvaluation @relation(fields:[evaluationId], references:[id], onDelete: Restrict)
+  kind String
+  digest String
+  captured String?
+  lat Float?
+  lng Float?
+  meters Float?
+  accuracy Float?
+  jpeg Bytes
+  @@unique([evaluationId, digest])
+  @@index([digest])
+  @@map("corral_evidence")
 }
 
 model Sale {

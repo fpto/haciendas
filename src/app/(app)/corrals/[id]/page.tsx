@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { History } from "@/components/CorralHistory";
 import { getCurrentUser, isAdmin, isEditor } from "@/lib/auth";
 import { deleteCorral } from "@/actions/corrals";
 import { Card, DescList, TableWrap, Th, Td, Badge, EmptyState } from "@/components/ui";
@@ -13,8 +14,9 @@ import { CorralMap } from "@/components/CorralMap";
 export const dynamic = "force-dynamic";
 
 export default async function CorralShowPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ historial?: string }>;
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
@@ -42,6 +44,17 @@ export default async function CorralShowPage({
   ]);
   if (!corral) notFound();
 
+  const requested = Number((await searchParams).historial);
+  const page = Number.isSafeInteger(requested) && requested > 0 && requested < 10000000 ? requested : 1;
+  const history = !user ? null : await prisma.corralEvaluation.findMany({
+    where: { corralId },
+    include: { photos: { select: {id:true,kind:true,captured:true,lat:true,lng:true,meters:true,accuracy:true} } },
+    orderBy: [{ observed: "desc" }, { id: "desc" }],
+    take: 11, skip: (page - 1) * 10,
+  }).catch((error) => {
+    console.error("Historial de corral no disponible", error.code);
+    return null;
+  });
   const canEdit = isEditor(user?.role);
   const canDelete = isAdmin(user?.role);
   const hasLocation = corral.latitude != null && corral.longitude != null;
@@ -149,6 +162,13 @@ export default async function CorralShowPage({
           )}
         </div>
       </div>
+      {!user ? <Link className="mt-6 block text-brand-600" href="/login">Inicie sesión para ver el historial de evaluaciones</Link> : history ? <History rows={history.slice(0,10)} /> : (
+        <p className="mt-6 text-amber-800">No se pudo consultar el historial de evaluaciones.</p>
+      )}
+      <nav aria-label="Páginas del historial" className="flex gap-5 text-sm font-semibold text-brand-600">
+        {user && page > 1 && <Link href={`?historial=${page-1}#evaluaciones`}>Más recientes</Link>}
+        {history && history.length > 10 && <Link href={`?historial=${page+1}#evaluaciones`}>Anteriores</Link>}
+      </nav>
     </div>
   );
 }
