@@ -393,7 +393,7 @@ export async function getLotStats(): Promise<LotStatRow[]> {
 export type PlotScoreRow = {
   plot_evaluation: number;
   plot_id: number;
-  number: number;
+  number: string | null;
   plot_type: string | null;
   ranch: string | null;
   area: number | null;
@@ -409,7 +409,7 @@ export async function getLatestPlotScores(): Promise<PlotScoreRow[]> {
     SELECT
       plot_evaluations.id AS plot_evaluation,
       plot_evaluations.plot_id AS plot_id,
-      CAST(plots.number AS int) AS number,
+      plots.number AS number,
       plots.plot_type AS plot_type,
       plots.ranch AS ranch,
       plots.area AS area,
@@ -423,7 +423,7 @@ export async function getLatestPlotScores(): Promise<PlotScoreRow[]> {
     WHERE (plot_evaluations.plot_id, plot_evaluations.id) IN (
       SELECT plot_id, MAX(id) FROM plot_evaluations GROUP BY plot_id
     )
-    ORDER BY plots.ranch, CAST(plots.number AS int)
+    ORDER BY plots.ranch, plots.number
   `);
   return rows.map((r) => ({
     ...r,
