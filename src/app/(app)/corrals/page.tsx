@@ -1,3 +1,5 @@
+import { CorralIndexMap } from "@/components/CorralIndexMap";
+import { normalizeLotStatus } from "@/lib/lotStatus";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { EmptyState, TableWrap, Th, Td, Card, Badge } from "@/components/ui";
@@ -14,6 +16,8 @@ export default async function CorralsPage() {
       include: {
         lots: {
           select: {
+            id: true, number: true, name: true, status: true,
+            plot: { select: { number: true } },
             _count: { select: { animals: true } },
             weighings: {
               orderBy: [{ date: "desc" }, { id: "desc" }],
@@ -31,6 +35,19 @@ export default async function CorralsPage() {
   // Cabezas por corral: suma del número de cabezas de los lotes ubicados ahí.
   const headcount = (corral: (typeof corrals)[number]) =>
     corral.lots.reduce((sum, lot) => sum + lotHeadcount(lot), 0);
+
+  const points = corrals.flatMap(c => {
+    const { latitude: lat, longitude: lng } = c;
+    if (lat == null || lng == null || !Number.isFinite(lat) || !Number.isFinite(lng)
+      || Math.abs(lat) > 85.05 || Math.abs(lng) > 180) return [];
+    const active = c.lots.filter(l => normalizeLotStatus(l.status) === "growing");
+    return [{
+      id: c.id, label: `Corral ${c.number || c.id}`, lat, lng, comment: c.comment,
+      animalCount: active.reduce((n,l) => n + lotHeadcount(l), 0),
+      lots: active.map(l => [l.name || `Lote ${l.number || l.id}`, `${lotHeadcount(l)} cab.`,
+        l.plot?.number ? `Potrero ${l.plot.number}` : "Sin potrero"].join(" · ")),
+    }];
+  });
 
   return (
     <div>
@@ -72,6 +89,10 @@ export default async function CorralsPage() {
         />
       ) : (
         <>
+          {points.length > 0 && <CorralIndexMap points={points} />}
+          {points.length < corrals.length && (
+            <p className="mb-4 text-sm text-slate-600">Sin ubicación válida en el mapa: {corrals.length - points.length}. Consulte la lista.</p>
+          )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
             {corrals.map((corral) => (
               <Link key={corral.id} href={`/corrals/${corral.id}`}>
