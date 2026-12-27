@@ -15,7 +15,7 @@ export function History({rows}: {rows:Row[]}) {
       const missing = ['agua','minerales','suplemento'].filter(k=>!r.photos.some(p=>p.kind===k));
       const risk = r.quantity === false || r.quality === false;
       const issue = r.minerals === false || r.supplement === false;
-      const incomplete = checks.some(([,v])=>v==null) || !r.lots?.trim() || missing.length>0 || r.warnings.length>0 || r.method==='inconsistente';
+      const incomplete = r.countedHeads == null || checks.some(([,v])=>v==null) || !r.lots?.trim() || missing.length>0 || r.warnings.length>0 || r.method==='inconsistente';
       return <details key={r.id} open={i===0} className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-sm">
         <summary className="cursor-pointer font-semibold text-slate-800">
           <time dateTime={r.observed.toISOString()}>{date.format(r.observed)}</time> · {r.reporter}
@@ -23,12 +23,13 @@ export function History({rows}: {rows:Row[]}) {
             {risk?'Crítico':issue?'Requiere atención':incomplete?'Incompleto':'Cumple'}
           </span>
           <span className="mt-1 block font-medium text-slate-600">{methods[r.method]}</span>
+          <span className="mt-1 block text-slate-800">Conteo en campo: {r.countedHeads == null ? 'Sin conteo' : `${r.countedHeads.toLocaleString('es-HN')} ${r.countedHeads === 1 ? 'cabeza' : 'cabezas'}`}</span>
         </summary>
         {r.warnings.map(w=><p key={w} className="mt-2 text-amber-900">{w}</p>)}
         <dl className="my-4 grid gap-2 sm:grid-cols-2">
           {checks.map(([label,v])=><div key={label} className="flex justify-between gap-2 rounded-lg bg-slate-50 p-3"><dt>{label}</dt><dd className={v==null?'text-slate-500':v?'text-green-700':'font-semibold text-red-700'}>{v==null?'Sin confirmar':v?'Sí':'No'}</dd></div>)}
         </dl>
-        <p className="whitespace-pre-wrap break-words"><strong>Lotes y potreros al evaluar:</strong> {r.lots || 'Sin confirmar'}</p>
+        <p className="whitespace-pre-wrap break-words"><strong>Lote y potrero al evaluar:</strong> {r.lots || 'Sin confirmar'}</p>
         {r.notes && <p className="mt-2 whitespace-pre-wrap break-words"><strong>Observaciones:</strong> {r.notes}</p>}
         {missing.length>0 && <p className="mt-2 text-slate-600">Sin foto: {missing.join(', ')}</p>}
         <div className="mt-4 grid gap-3 sm:grid-cols-3">

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS corral_evaluations (
   method TEXT NOT NULL CHECK(method IN ('foto','compartido','declarado','inconsistente')),
   shared JSONB, warnings TEXT[] NOT NULL DEFAULT '{}'
 );
+ALTER TABLE corral_evaluations ADD COLUMN IF NOT EXISTS counted_heads INTEGER CHECK (counted_heads >= 0);
 CREATE TABLE IF NOT EXISTS corral_evidence (
   id SERIAL PRIMARY KEY, evaluation_id INTEGER NOT NULL REFERENCES corral_evaluations(id) ON DELETE RESTRICT ON UPDATE CASCADE,
   kind TEXT NOT NULL, digest TEXT NOT NULL, captured TEXT, lat DOUBLE PRECISION, lng DOUBLE PRECISION,

@@ -158,6 +158,7 @@ model CorralEvaluation {
   observed DateTime @db.Timestamptz(3)
   received DateTime @default(now()) @db.Timestamptz(3)
   reporter String
+  countedHeads Int? @map("counted_heads")
   sourceKey String @unique @map("source_key")
   quantity Boolean?
   quality Boolean?
